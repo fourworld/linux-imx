@@ -13,7 +13,8 @@
 };
 
 / {
-	model = "NXP i.MX93 11X11 EVK board";
+	// model = "NXP i.MX93 11X11 EVK board";
+	model = "NXP i.MX93 11X11 EVK board Learn";
 	compatible = "fsl,imx93-11x11-evk", "fsl,imx93";
 
 	chosen {
@@ -35,14 +36,17 @@
 			compatible = "shared-dma-pool";
 			reusable;
 			alloc-ranges = <0 0x80000000 0 0x40000000>;
-			size = <0 0x10000000>;
+			// size = <0 0x10000000>;
+			size = <0 0x08000000>;
 			linux,cma-default;
 		};
 
-		ethosu_mem: ethosu_region@C0000000 {
+		// ethosu_mem: ethosu_region@C0000000 {
+		ethosu_mem: ethosu_region@B0000000 {
 			compatible = "shared-dma-pool";
 			reusable;
-			reg = <0x0 0xC0000000 0x0 0x10000000>;
+			// reg = <0x0 0xC0000000 0x0 0x10000000>;
+			reg = <0x0 0xB0000000 0x0 0x08000000>;
 		};
 
 		vdev0vring0: vdev0vring0@a4000000 {
@@ -90,22 +94,44 @@
 		power-domains = <&mlmix>;
 	};
 
-	reg_can2_stby: regulator-can2-stby {
+	// reg_can2_stby: regulator-can2-stby {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "can2-stby";
+	// 	regulator-min-microvolt = <3300000>;
+	// 	regulator-max-microvolt = <3300000>;
+	// 	gpio = <&adp5585 6 GPIO_ACTIVE_LOW>;
+	// 	enable-active-low;
+	// };
+
+	// reg_vdd_12v: regulator-vdd-12v {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "VDD_12V";
+	// 	regulator-min-microvolt = <12000000>;
+	// 	regulator-max-microvolt = <12000000>;
+	// 	gpio = <&pcal6524 14 GPIO_ACTIVE_HIGH>;
+	// 	enable-active-high;
+	// };
+
+	reg_panel_powr2: regulator-panel {
 		compatible = "regulator-fixed";
-		regulator-name = "can2-stby";
+		regulator-name = "panel-power1";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpio = <&adp5585 6 GPIO_ACTIVE_LOW>;
-		enable-active-low;
+		gpios = <&at9555 0 GPIO_ACTIVE_LOW>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
 	};
 
-	reg_vdd_12v: regulator-vdd-12v {
+	reg_5640_powr2: regulator-5640 {
 		compatible = "regulator-fixed";
-		regulator-name = "VDD_12V";
-		regulator-min-microvolt = <12000000>;
-		regulator-max-microvolt = <12000000>;
-		gpio = <&pcal6524 14 GPIO_ACTIVE_HIGH>;
+		regulator-name = "5640-power1";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpios = <&at9555 5 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
 	};
 
 	reg_vref_1v8: regulator-adc-vref {
@@ -115,125 +141,203 @@
 		regulator-max-microvolt = <1800000>;
 	};
 
-	reg_usdhc2_vmmc: regulator-usdhc2 {
-		compatible = "regulator-fixed";
-		pinctrl-names = "default";
-		pinctrl-0 = <&pinctrl_reg_usdhc2_vmmc>;
-		regulator-name = "VSD_3V3";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&gpio3 7 GPIO_ACTIVE_HIGH>;
-		off-on-delay-us = <12000>;
-		enable-active-high;
-	};
 
-	backlight_lvds: backlight-lvds {
-		compatible = "pwm-backlight";
-		pwms = <&adp5585 0 100000 0>;
-		brightness-levels = <0 100>;
-		num-interpolated-steps = <100>;
-		default-brightness-level = <100>;
-		power-supply = <&reg_vdd_12v>;
-		enable-gpios = <&adp5585 9 GPIO_ACTIVE_HIGH>;
-		status = "disabled";
-	};
 
-	reg_m2_pwr: regulator-m2-pwr {
-		compatible = "regulator-fixed";
-		regulator-name = "M.2-power";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpio = <&pcal6524 13 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
-	};
+	// reg_usdhc2_vmmc: regulator-usdhc2 {
+	// 	compatible = "regulator-fixed";
+	// 	pinctrl-names = "default";
+	// 	pinctrl-0 = <&pinctrl_reg_usdhc2_vmmc>;
+	// 	regulator-name = "VSD_3V3";
+	// 	regulator-min-microvolt = <3300000>;
+	// 	regulator-max-microvolt = <3300000>;
+	// 	gpio = <&gpio3 7 GPIO_ACTIVE_HIGH>;
+	// 	off-on-delay-us = <12000>;
+	// 	enable-active-high;
+	// };
 
-	reg_usdhc3_vmmc: regulator-usdhc3 {
-		compatible = "regulator-fixed";
-		regulator-name = "WLAN_EN";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		vin-supply = <&reg_m2_pwr>;
-		gpio = <&pcal6524 20 GPIO_ACTIVE_HIGH>;
-		/*
-		 * IW612 wifi chip needs more delay than other wifi chips to complete
-		 * the host interface initialization after power up, otherwise the
-		 * internal state of IW612 may be unstable, resulting in the failure of
-		 * the SDIO3.0 switch voltage.
-		 */
-		startup-delay-us = <20000>;
-		enable-active-high;
-	};
+	// backlight_lvds: backlight-lvds {
+	// 	compatible = "pwm-backlight";
+	// 	pwms = <&adp5585 0 100000 0>;
+	// 	brightness-levels = <0 100>;
+	// 	num-interpolated-steps = <100>;
+	// 	default-brightness-level = <100>;
+	// 	power-supply = <&reg_vdd_12v>;
+	// 	enable-gpios = <&adp5585 9 GPIO_ACTIVE_HIGH>;
+	// 	status = "disabled";
+	// };
 
-	usdhc3_pwrseq: usdhc3_pwrseq {
-		compatible = "mmc-pwrseq-simple";
-		reset-gpios = <&pcal6524 12 GPIO_ACTIVE_LOW>;
-	};
+	// reg_m2_pwr: regulator-m2-pwr {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "M.2-power";
+	// 	regulator-min-microvolt = <3300000>;
+	// 	regulator-max-microvolt = <3300000>;
+	// 	gpio = <&pcal6524 13 GPIO_ACTIVE_HIGH>;
+	// 	enable-active-high;
+	// };
+
+	// reg_usdhc3_vmmc: regulator-usdhc3 {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "WLAN_EN";
+	// 	regulator-min-microvolt = <3300000>;
+	// 	regulator-max-microvolt = <3300000>;
+	// 	vin-supply = <&reg_m2_pwr>;
+	// 	gpio = <&pcal6524 20 GPIO_ACTIVE_HIGH>;
+	// 	/*
+	// 	 * IW612 wifi chip needs more delay than other wifi chips to complete
+	// 	 * the host interface initialization after power up, otherwise the
+	// 	 * internal state of IW612 may be unstable, resulting in the failure of
+	// 	 * the SDIO3.0 switch voltage.
+	// 	 */
+	// 	startup-delay-us = <20000>;
+	// 	enable-active-high;
+	// };
+
+	// usdhc3_pwrseq: usdhc3_pwrseq {
+	// 	compatible = "mmc-pwrseq-simple";
+	// 	reset-gpios = <&pcal6524 12 GPIO_ACTIVE_LOW>;
+	// };
 
 	reg_audio_pwr: regulator-audio-pwr {
 		compatible = "regulator-fixed";
 		regulator-name = "audio-pwr";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpio = <&adp5585 1 GPIO_ACTIVE_HIGH>;
+		// gpio = <&adp5585 1 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 		regulator-always-on;
 	};
 
-	reg_dvdd_1v2: regulator-dvdd {
+	// reg_dvdd_1v2: regulator-dvdd {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "DVDD_1V2";
+	// 	gpio = <&adp5585_isp 7 GPIO_ACTIVE_HIGH>;
+	// 	regulator-min-microvolt = <1200000>;
+	// 	regulator-max-microvolt = <1200000>;
+	// 	enable-active-high;
+	// };
+
+	reg_vdd_3v3: regulator-vdd {
 		compatible = "regulator-fixed";
-		regulator-name = "DVDD_1V2";
-		gpio = <&adp5585_isp 7 GPIO_ACTIVE_HIGH>;
-		regulator-min-microvolt = <1200000>;
-		regulator-max-microvolt = <1200000>;
+		regulator-name = "VDD_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		startup-delay-us = <4000>;
 		enable-active-high;
 	};
 
 	reg_vddio_1v8: regulator-vddo {
 		compatible = "regulator-fixed";
 		regulator-name = "VDDIO_1V8";
-		gpio = <&adp5585_isp 6 GPIO_ACTIVE_HIGH>;
+		// gpio = <&adp5585_isp 6 GPIO_ACTIVE_HIGH>;
 		regulator-min-microvolt = <1800000>;
 		regulator-max-microvolt = <1800000>;
+		startup-delay-us = <4000>;
 		enable-active-high;
+		vin-supply = <&reg_vdd_3v3>;
 	};
 
-	reg_avdd_2v8: regulator-avdd {
-		compatible = "regulator-fixed";
-		regulator-name = "AVDD_2V8";
-		gpio = <&adp5585_isp 8 GPIO_ACTIVE_HIGH>;
-		regulator-min-microvolt = <2800000>;
-		regulator-max-microvolt = <2800000>;
-		enable-active-high;
+	// reg_avdd_2v8: regulator-avdd {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "AVDD_2V8";
+	// 	gpio = <&adp5585_isp 8 GPIO_ACTIVE_HIGH>;
+	// 	regulator-min-microvolt = <2800000>;
+	// 	regulator-max-microvolt = <2800000>;
+	// 	enable-active-high;
+	// };
+
+	// reg_hmisc_vddio: regulator-hmisc-vddio {
+	// 	compatible = "regulator-fixed";
+	// 	regulator-name = "HMISC_VDDIO_1V8";
+	// 	gpio = <&adp5585_isp 10 GPIO_ACTIVE_HIGH>;
+	// 	regulator-min-microvolt = <1800000>;
+	// 	regulator-max-microvolt = <1800000>;
+	// 	enable-active-high;
+	// };
+
+	// sound-wm8962 {
+	// 	compatible = "fsl,imx-audio-wm8962";
+	// 	model = "wm8962-audio";
+	// 	audio-cpu = <&sai3>;
+	// 	audio-codec = <&codec>;
+	// 	hp-det-gpio = <&pcal6524 4 GPIO_ACTIVE_HIGH>;
+	// 	audio-routing =
+	// 		"Headphone Jack", "HPOUTL",
+	// 		"Headphone Jack", "HPOUTR",
+	// 		"Ext Spk", "SPKOUTL",
+	// 		"Ext Spk", "SPKOUTR",
+	// 		"AMIC", "MICBIAS",
+	// 		"IN3R", "AMIC",
+	// 		"IN1R", "AMIC";
+	// };
+	sgtl5000_mclk: sgtl5000-mclk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <11289600>;
 	};
 
-	reg_hmisc_vddio: regulator-hmisc-vddio {
-		compatible = "regulator-fixed";
-		regulator-name = "HMISC_VDDIO_1V8";
-		gpio = <&adp5585_isp 10 GPIO_ACTIVE_HIGH>;
-		regulator-min-microvolt = <1800000>;
-		regulator-max-microvolt = <1800000>;
-		enable-active-high;
+	mipi_csi_xtal24m: mipi_csi_xtal24m {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <24000000>;
+		clock-output-names = "xtal_24MHz";
 	};
 
-	sound-wm8962 {
-		compatible = "fsl,imx-audio-wm8962";
-		model = "wm8962-audio";
-		audio-cpu = <&sai3>;
-		audio-codec = <&codec>;
-		hp-det-gpio = <&pcal6524 4 GPIO_ACTIVE_HIGH>;
-		audio-routing =
-			"Headphone Jack", "HPOUTL",
-			"Headphone Jack", "HPOUTR",
-			"Ext Spk", "SPKOUTL",
-			"Ext Spk", "SPKOUTR",
-			"AMIC", "MICBIAS",
-			"IN3R", "AMIC",
-			"IN1R", "AMIC";
+	gpio-keys {
+		compatible = "gpio-keys";
+		autorepeat;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_key>;
+
+		user: user {
+			label = "GPIO Key USER1";
+			linux,code = <KEY_HOME>;
+			gpios = <&gpio3 26 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		status = "okay";
+
+		led-user {
+			label = "93x:led1";
+			gpios = <&at9555 10 GPIO_ACTIVE_LOW>;
+			max-brightness = <255>;
+			linux,default-trigger = "heartbeat";
+		};
+
+		led-sys {
+			label = "93x:led2";
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_sysled>;
+			gpios = <&gpio3 21 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "heartbeat";
+		};
+	};
+
+	sound {
+		compatible = "simple-audio-card";
+		simple-audio-card,name = "SGTL5000-Card";
+		simple-audio-card,format = "i2s";
+		simple-audio-card,bitclock-master = <&codec_dai>;
+		simple-audio-card,frame-master = <&codec_dai>;
+		simple-audio-card,widgets = "Headphone", "Headphone Jack";
+		simple-audio-card,routing = "Headphone Jack", "HP_OUT";
+
+		cpu_dai: simple-audio-card,cpu {
+			sound-dai = <&sai1>;
+		};
+
+		codec_dai: simple-audio-card,codec {
+			sound-dai = <&sgtl5000>;
+			clocks = <&sgtl5000_mclk>;
+		};
 	};
 
 	bt_sco_codec: bt-sco-codec {
 		compatible = "linux,bt-sco";
 		#sound-dai-cells = <1>;
+		status = "disabled";
 	};
 
 	sound-bt-sco {
@@ -243,6 +347,7 @@
 		simple-audio-card,bitclock-inversion;
 		simple-audio-card,frame-master = <&btcpu>;
 		simple-audio-card,bitclock-master = <&btcpu>;
+		status = "disabled";
 
 		btcpu: simple-audio-card,cpu {
 			sound-dai = <&sai1>;
@@ -258,6 +363,7 @@
 	sound-micfil {
 		compatible = "fsl,imx-audio-card";
 		model = "micfil-audio";
+		status = "disabled";
 
 		pri-dai-link {
 			link-name = "micfil hifi";
@@ -276,6 +382,7 @@
 	sound-xcvr {
 		compatible = "fsl,imx-audio-card";
 		model = "imx-audio-xcvr";
+		status = "disabled";
 
 		pri-dai-link {
 			link-name = "XCVR PCM";
@@ -303,23 +410,29 @@
 	status = "okay";
 };
 
-&dphy {
+// &dphy {
+// 	status = "okay";
+// };
+
+&flexcan1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_flexcan1>;
 	status = "okay";
 };
 
-&dsi {
-	status = "okay";
+// &dsi {
+// 	status = "okay";
 
-	ports {
-		port@1 {
-			reg = <1>;
+// 	ports {
+// 		port@1 {
+// 			reg = <1>;
 
-			dsi_to_adv7535: endpoint {
-				remote-endpoint = <&adv7535_to_dsi>;
-			};
-		};
-	};
-};
+// 			dsi_to_adv7535: endpoint {
+// 				remote-endpoint = <&adv7535_to_dsi>;
+// 			};
+// 		};
+// 	};
+// };
 
 &eqos {
 	pinctrl-names = "default", "sleep";
@@ -335,12 +448,18 @@
 		#size-cells = <0>;
 		clock-frequency = <5000000>;
 
-		ethphy1: ethernet-phy@1 {
-			reg = <1>;
-			reset-gpios = <&pcal6524 15 GPIO_ACTIVE_LOW>;
-			reset-assert-us = <10000>;
-			reset-deassert-us = <80000>;
-			realtek,clkout-disable;
+		// ethphy1: ethernet-phy@1 {
+		// 	reg = <1>;
+		// 	reset-gpios = <&pcal6524 15 GPIO_ACTIVE_LOW>;
+		// 	reset-assert-us = <10000>;
+		// 	reset-deassert-us = <80000>;
+		// 	realtek,clkout-disable;
+		// };
+
+		ethphy1: ethernet-phy@4 {
+			compatible = "ethernet-phy-ieee802.3-c22";
+			reg = <4>;
+			eee-broken-1000t;
 		};
 	};
 };
@@ -359,33 +478,40 @@
 		#size-cells = <0>;
 		clock-frequency = <5000000>;
 
-		ethphy2: ethernet-phy@2 {
-			reg = <2>;
+		// ethphy2: ethernet-phy@2 {
+		// 	reg = <2>;
+		// 	eee-broken-1000t;
+		// 	reset-gpios = <&pcal6524 16 GPIO_ACTIVE_LOW>;
+		// 	reset-assert-us = <10000>;
+		// 	reset-deassert-us = <80000>;
+		// 	realtek,clkout-disable;
+		// };
+
+		ethphy2: ethernet-phy@6 {
+			reg = <6>;
 			eee-broken-1000t;
-			reset-gpios = <&pcal6524 16 GPIO_ACTIVE_LOW>;
-			reset-assert-us = <10000>;
-			reset-deassert-us = <80000>;
-			realtek,clkout-disable;
 		};
 	};
 };
 
 &flexcan2 {
-	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&pinctrl_flexcan2>;
-	pinctrl-1 = <&pinctrl_flexcan2_sleep>;
-	xceiver-supply = <&reg_can2_stby>;
-	status = "okay";
+	// pinctrl-names = "default", "sleep";
+	// pinctrl-0 = <&pinctrl_flexcan2>;
+	// pinctrl-1 = <&pinctrl_flexcan2_sleep>;
+	// xceiver-supply = <&reg_can2_stby>;
+	// status = "okay";
+	status = "disabled";
 };
 
 &lcdif {
 	status = "okay";
-	assigned-clock-rates = <445333333>, <148444444>, <400000000>, <133333333>;
+	// assigned-clock-rates = <445333333>, <148444444>, <400000000>, <133333333>;
 };
 
 &lpm {
 	soc-supply = <&buck1>;
-	status = "okay";
+	// status = "okay";
+	status = "disabled";
 };
 
 /*
@@ -418,26 +544,87 @@
 			0x0000 /* 4:FN_DMICCDAT */
 			0x0000 /* 5:Default */
 		>;
-	};
-
-	adv7535: hdmi@3d {
-		compatible = "adi,adv7535";
-		reg = <0x3d>;
-		adi,addr-cec = <0x3b>;
-		adi,dsi-lanes = <4>;
-		status = "okay";
-
-		port {
-			adv7535_to_dsi: endpoint {
-				remote-endpoint = <&dsi_to_adv7535>;
-			};
-		};
+		status = "disabled";
 	};
 
 	inertial-meter@6a {
 		compatible = "st,lsm6dso";
 		reg = <0x6a>;
 	};
+
+	rtc: rtc@32 {
+		compatible = "epson,rx8025t";
+		reg = <0x32>;
+		status = "okay";
+	};
+
+	eeprom: 24c32@50 {
+		compatible = "atmel,24c32";
+		reg = <0x50>;
+		pagesize = <32>;
+	};
+
+	extcon_usbotg1: typec@3d {
+		compatible = "nxp,ptn5150";
+		reg = <0x3d>;
+		interrupt-parent = <&gpio2>;
+		interrupts = <29 IRQ_TYPE_LEVEL_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_tyint>;
+		status = "okay";
+	};
+
+	sgtl5000: audio-codec@a {
+		compatible = "fsl,sgtl5000";
+		reg = <0xa>;
+		#sound-dai-cells = <0>;
+		clocks = <&sgtl5000_mclk>;
+		VDDA-supply = <&reg_vdd_3v3>;
+		VDDIO-supply = <&reg_vdd_3v3>;
+		VDDD-supply = <&reg_vref_1v8>;
+	};
+
+	ov5640_mipi: ov5640_mipi@3c {
+		compatible = "ovti,ov5640";
+		reg = <0x3c>;
+		status = "okay";
+		pinctrl-names ="default";
+		pinctrl-0=<&pinctrl_ov5640_gpio>;
+
+		clocks = <&mipi_csi_xtal24m>;
+		clock-names = "xclk";
+		csi_id = <0>;
+
+		powerdown-gpios = <&gpio4 28 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpio3 27 GPIO_ACTIVE_LOW>;
+
+		port {
+			isp_out: endpoint {
+				remote-endpoint = <&mipi_csi_in>;
+				clock-lanes = <0>;
+				data-lanes = <1 2>;
+			};
+		};
+	};
+
+	// adv7535: hdmi@3d {
+	// 	compatible = "adi,adv7535";
+	// 	reg = <0x3d>;
+	// 	adi,addr-cec = <0x3b>;
+	// 	adi,dsi-lanes = <4>;
+	// 	status = "okay";
+
+	// 	port {
+	// 		adv7535_to_dsi: endpoint {
+	// 			remote-endpoint = <&dsi_to_adv7535>;
+	// 		};
+	// 	};
+	// };
+
+	// inertial-meter@6a {
+	// 	compatible = "st,lsm6dso";
+	// 	reg = <0x6a>;
+	// };
 };
 
 &lpi2c2 {
@@ -447,36 +634,38 @@
 	pinctrl-1 = <&pinctrl_lpi2c2>;
 	status = "okay";
 
-	pcal6524: gpio@22 {
-		compatible = "nxp,pcal6524";
-		reg = <0x22>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&pinctrl_pcal6524>;
-		gpio-controller;
-		#gpio-cells = <2>;
-		interrupt-controller;
-		#interrupt-cells = <2>;
-		interrupt-parent = <&gpio3>;
-		interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
+	// pcal6524: gpio@22 {
+	// 	compatible = "nxp,pcal6524";
+	// 	reg = <0x22>;
+	// 	pinctrl-names = "default";
+	// 	pinctrl-0 = <&pinctrl_pcal6524>;
+	// 	gpio-controller;
+	// 	#gpio-cells = <2>;
+	// 	interrupt-controller;
+	// 	#interrupt-cells = <2>;
+	// 	interrupt-parent = <&gpio3>;
+	// 	interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
 
-		m2-pcm-level-shifter-hog {
-			gpio-hog;
-			gpios = <19 GPIO_ACTIVE_HIGH>;
-			output-high;
-		};
-	};
+	// 	m2-pcm-level-shifter-hog {
+	// 		gpio-hog;
+	// 		gpios = <19 GPIO_ACTIVE_HIGH>;
+	// 		output-high;
+	// 	};
+	// };
 
 	pmic@25 {
 		compatible = "nxp,pca9451a";
 		reg = <0x25>;
-		interrupt-parent = <&pcal6524>;
-		interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
+		// interrupt-parent = <&pcal6524>;
+		// interrupts = <11 IRQ_TYPE_EDGE_FALLING>;
 
 		regulators {
 			buck1: BUCK1 {
 				regulator-name = "BUCK1";
-				regulator-min-microvolt = <610000>;
-				regulator-max-microvolt = <950000>;
+				// regulator-min-microvolt = <610000>;
+				// regulator-max-microvolt = <950000>;
+				regulator-min-microvolt = <650000>;
+				regulator-max-microvolt = <2237500>;
 				regulator-boot-on;
 				regulator-always-on;
 				regulator-ramp-delay = <3125>;
@@ -485,7 +674,8 @@
 			buck2: BUCK2 {
 				regulator-name = "BUCK2";
 				regulator-min-microvolt = <600000>;
-				regulator-max-microvolt = <670000>;
+				// regulator-max-microvolt = <670000>;
+				regulator-max-microvolt = <2187500>;
 				regulator-boot-on;
 				regulator-always-on;
 				regulator-ramp-delay = <3125>;
@@ -493,7 +683,8 @@
 
 			buck4: BUCK4{
 				regulator-name = "BUCK4";
-				regulator-min-microvolt = <1620000>;
+				// regulator-min-microvolt = <1620000>;
+				regulator-min-microvolt = <600000>;
 				regulator-max-microvolt = <3400000>;
 				regulator-boot-on;
 				regulator-always-on;
@@ -501,7 +692,8 @@
 
 			buck5: BUCK5{
 				regulator-name = "BUCK5";
-				regulator-min-microvolt = <1620000>;
+				// regulator-min-microvolt = <1620000>;
+				regulator-min-microvolt = <600000>;
 				regulator-max-microvolt = <3400000>;
 				regulator-boot-on;
 				regulator-always-on;
@@ -509,16 +701,20 @@
 
 			buck6: BUCK6 {
 				regulator-name = "BUCK6";
-				regulator-min-microvolt = <1060000>;
-				regulator-max-microvolt = <1140000>;
+				// regulator-min-microvolt = <1060000>;
+				// regulator-max-microvolt = <1140000>;
+				regulator-min-microvolt = <600000>;
+				regulator-max-microvolt = <3400000>;
 				regulator-boot-on;
 				regulator-always-on;
 			};
 
 			ldo1: LDO1 {
 				regulator-name = "LDO1";
-				regulator-min-microvolt = <1620000>;
-				regulator-max-microvolt = <1980000>;
+				// regulator-min-microvolt = <1620000>;
+				// regulator-max-microvolt = <1980000>;
+				regulator-min-microvolt = <1600000>;
+				regulator-max-microvolt = <3300000>;
 				regulator-boot-on;
 				regulator-always-on;
 			};
@@ -526,7 +722,8 @@
 			ldo4: LDO4 {
 				regulator-name = "LDO4";
 				regulator-min-microvolt = <800000>;
-				regulator-max-microvolt = <840000>;
+				// regulator-max-microvolt = <840000>;
+				regulator-max-microvolt = <3300000>;
 				regulator-boot-on;
 				regulator-always-on;
 			};
@@ -541,154 +738,164 @@
 		};
 	};
 
-	adp5585: io-expander@34 {
-		compatible = "adi,adp5585-00", "adi,adp5585";
-		reg = <0x34>;
-		vdd-supply = <&buck4>;
-		gpio-controller;
+	at9555: at9555@20 {
+		compatible = "nxp,pca9555";
+		reg = <0x20>;
 		#gpio-cells = <2>;
-		gpio-reserved-ranges = <5 1>;
-		#pwm-cells = <3>;
+		gpio_base = <130>;
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		status = "okay";
 	};
+
+	// adp5585: io-expander@34 {
+	// 	compatible = "adi,adp5585-00", "adi,adp5585";
+	// 	reg = <0x34>;
+	// 	vdd-supply = <&buck4>;
+	// 	gpio-controller;
+	// 	#gpio-cells = <2>;
+	// 	gpio-reserved-ranges = <5 1>;
+	// 	#pwm-cells = <3>;
+	// };
 };
 
 &lpi2c3 {
-	clock-frequency = <400000>;
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_lpi2c3>;
-	status = "okay";
+	// clock-frequency = <400000>;
+	// pinctrl-names = "default";
+	// pinctrl-0 = <&pinctrl_lpi2c3>;
+	// status = "okay";
+	status = "disabled";
+	// adp5585_isp: io-expander-isp@34 {
+	// 	compatible = "adi,adp5585-01", "adi,adp5585";
+	// 	reg = <0x34>;
+	// 	gpio-controller;
+	// 	#gpio-cells = <2>;
+	// 	#pwm-cells = <3>;
+	// };
 
-	adp5585_isp: io-expander-isp@34 {
-		compatible = "adi,adp5585-01", "adi,adp5585";
-		reg = <0x34>;
-		gpio-controller;
-		#gpio-cells = <2>;
-		#pwm-cells = <3>;
-	};
+	// ap1302: ap1302_mipi@3c {
+	// 	compatible = "onnn,ap1302";
+	// 	reg = <0x3c>;
+	// 	clocks = <&clk IMX93_CLK_24M>;
+	// 	reset-gpios   = <&adp5585 0 GPIO_ACTIVE_LOW>;
+	// 	isp_en-gpios  = <&adp5585_isp 2 GPIO_ACTIVE_HIGH>;
+	// 	orientation = <2>;
+	// 	rotation = <0>;
+	// 	DVDD-supply   = <&reg_dvdd_1v2>;
+	// 	VDDIO_HMISC-supply  = <&reg_hmisc_vddio>;
+	// 	VDDIO_SMISC-supply   = <&reg_hmisc_vddio>;
+	// 	status = "okay";
 
-	ap1302: ap1302_mipi@3c {
-		compatible = "onnn,ap1302";
-		reg = <0x3c>;
-		clocks = <&clk IMX93_CLK_24M>;
-		reset-gpios   = <&adp5585 0 GPIO_ACTIVE_LOW>;
-		isp_en-gpios  = <&adp5585_isp 2 GPIO_ACTIVE_HIGH>;
-		orientation = <2>;
-		rotation = <0>;
-		DVDD-supply   = <&reg_dvdd_1v2>;
-		VDDIO_HMISC-supply  = <&reg_hmisc_vddio>;
-		VDDIO_SMISC-supply   = <&reg_hmisc_vddio>;
-		status = "okay";
+	// 	ports {
+	// 		#address-cells = <1>;
+	// 		#size-cells = <0>;
 
-		ports {
-			#address-cells = <1>;
-			#size-cells = <0>;
+	// 		port@0 {
+	// 			reg = <0>;
+	// 		};
 
-			port@0 {
-				reg = <0>;
-			};
+	// 		port@1 {
+	// 			reg = <1>;
+	// 		};
 
-			port@1 {
-				reg = <1>;
-			};
+	// 		port@2 {
+	// 			reg = <2>;
 
-			port@2 {
-				reg = <2>;
+	// 			isp_out: endpoint {
+	// 				remote-endpoint = <&mipi_csi_in>;
+	// 				data-lanes = <1 2>;
+	// 			};
+	// 		};
+	// 	};
 
-				isp_out: endpoint {
-					remote-endpoint = <&mipi_csi_in>;
-					data-lanes = <1 2>;
-				};
-			};
-		};
+	// 	sensors {
+	// 		#address-cells = <1>;
+	// 		#size-cells = <0>;
 
-		sensors {
-			#address-cells = <1>;
-			#size-cells = <0>;
+	// 		onnn,model = "onnn,ar0144";
 
-			onnn,model = "onnn,ar0144";
+	// 		sensor@0 {
+	// 			reg = <0>;
 
-			sensor@0 {
-				reg = <0>;
+	// 			vdd-supply = <&reg_dvdd_1v2>;
+	// 			vddio-supply = <&reg_vddio_1v8>;
+	// 			vaa-supply = <&reg_avdd_2v8>;
+	// 		};
+	// 	};
+	// };
 
-				vdd-supply = <&reg_dvdd_1v2>;
-				vddio-supply = <&reg_vddio_1v8>;
-				vaa-supply = <&reg_avdd_2v8>;
-			};
-		};
-	};
+	// ptn5110: tcpc@50 {
+	// 	compatible = "nxp,ptn5110", "tcpci";
+	// 	reg = <0x50>;
+	// 	interrupt-parent = <&gpio3>;
+	// 	interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
 
-	ptn5110: tcpc@50 {
-		compatible = "nxp,ptn5110", "tcpci";
-		reg = <0x50>;
-		interrupt-parent = <&gpio3>;
-		interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
+	// 	typec1_con: connector {
+	// 		compatible = "usb-c-connector";
+	// 		label = "USB-C";
+	// 		power-role = "dual";
+	// 		data-role = "dual";
+	// 		try-power-role = "sink";
+	// 		source-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
+	// 		sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)
+	// 			     PDO_VAR(5000, 20000, 3000)>;
+	// 		op-sink-microwatt = <15000000>;
+	// 		self-powered;
 
-		typec1_con: connector {
-			compatible = "usb-c-connector";
-			label = "USB-C";
-			power-role = "dual";
-			data-role = "dual";
-			try-power-role = "sink";
-			source-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
-			sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)
-				     PDO_VAR(5000, 20000, 3000)>;
-			op-sink-microwatt = <15000000>;
-			self-powered;
+	// 		ports {
+	// 			#address-cells = <1>;
+	// 			#size-cells = <0>;
 
-			ports {
-				#address-cells = <1>;
-				#size-cells = <0>;
+	// 			port@0 {
+	// 				reg = <0>;
 
-				port@0 {
-					reg = <0>;
+	// 				typec1_dr_sw: endpoint {
+	// 					remote-endpoint = <&usb1_drd_sw>;
+	// 				};
+	// 			};
+	// 		};
+	// 	};
+	// };
 
-					typec1_dr_sw: endpoint {
-						remote-endpoint = <&usb1_drd_sw>;
-					};
-				};
-			};
-		};
-	};
+	// ptn5110_2: tcpc@51 {
+	// 	compatible = "nxp,ptn5110", "tcpci";
+	// 	reg = <0x51>;
+	// 	interrupt-parent = <&gpio3>;
+	// 	interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
 
-	ptn5110_2: tcpc@51 {
-		compatible = "nxp,ptn5110", "tcpci";
-		reg = <0x51>;
-		interrupt-parent = <&gpio3>;
-		interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
+	// 	typec2_con: connector {
+	// 		compatible = "usb-c-connector";
+	// 		label = "USB-C";
+	// 		power-role = "dual";
+	// 		data-role = "dual";
+	// 		try-power-role = "sink";
+	// 		source-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
+	// 		sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)
+	// 			     PDO_VAR(5000, 20000, 3000)>;
+	// 		op-sink-microwatt = <15000000>;
+	// 		self-powered;
 
-		typec2_con: connector {
-			compatible = "usb-c-connector";
-			label = "USB-C";
-			power-role = "dual";
-			data-role = "dual";
-			try-power-role = "sink";
-			source-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
-			sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)
-				     PDO_VAR(5000, 20000, 3000)>;
-			op-sink-microwatt = <15000000>;
-			self-powered;
+	// 		ports {
+	// 			#address-cells = <1>;
+	// 			#size-cells = <0>;
 
-			ports {
-				#address-cells = <1>;
-				#size-cells = <0>;
+	// 			port@0 {
+	// 				reg = <0>;
 
-				port@0 {
-					reg = <0>;
+	// 				typec2_dr_sw: endpoint {
+	// 					remote-endpoint = <&usb2_drd_sw>;
+	// 				};
+	// 			};
+	// 		};
+	// 	};
+	// };
 
-					typec2_dr_sw: endpoint {
-						remote-endpoint = <&usb2_drd_sw>;
-					};
-				};
-			};
-		};
-	};
-
-	pcf2131: rtc@53 {
-		compatible = "nxp,pcf2131";
-		reg = <0x53>;
-		interrupt-parent = <&pcal6524>;
-		interrupts = <1 IRQ_TYPE_EDGE_FALLING>;
-	};
+	// pcf2131: rtc@53 {
+	// 	compatible = "nxp,pcf2131";
+	// 	reg = <0x53>;
+	// 	interrupt-parent = <&pcal6524>;
+	// 	interrupts = <1 IRQ_TYPE_EDGE_FALLING>;
+	// };
 };
 
 &lpuart1 { /* console */
@@ -697,10 +904,17 @@
 	status = "okay";
 };
 
+&lpuart6 { /* console */
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_uart6>;
+	status = "okay";
+};
+
 &lpuart5 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_uart5>;
-	status = "okay";
+	// status = "okay";
+	status = "disabled";
 
 	bluetooth {
 		compatible = "nxp,88w8987-bt";
@@ -718,7 +932,8 @@
 	assigned-clocks = <&clk IMX93_CLK_PDM>;
 	assigned-clock-parents = <&clk IMX93_CLK_AUDIO_PLL>;
 	assigned-clock-rates = <49152000>;
-	status = "okay";
+	// status = "okay";
+	status = "disabled";
 };
 
 &mu1 {
@@ -741,13 +956,22 @@
 };
 
 &sai3 {
-	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&pinctrl_sai3>;
-	pinctrl-1 = <&pinctrl_sai3_sleep>;
-	assigned-clocks = <&clk IMX93_CLK_SAI3>;
-	assigned-clock-parents = <&clk IMX93_CLK_AUDIO_PLL>;
-	assigned-clock-rates = <12288000>;
-	fsl,sai-mclk-direction-output;
+	// pinctrl-names = "default", "sleep";
+	// pinctrl-0 = <&pinctrl_sai3>;
+	// pinctrl-1 = <&pinctrl_sai3_sleep>;
+	// assigned-clocks = <&clk IMX93_CLK_SAI3>;
+	// assigned-clock-parents = <&clk IMX93_CLK_AUDIO_PLL>;
+	// assigned-clock-rates = <12288000>;
+	// fsl,sai-mclk-direction-output;
+	// status = "okay";
+	status = "disabled";
+};
+
+&lpuart3 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_uart3>;
+	rs485-rx-during-tx;
+	linux,rs485-enabled-at-boot-time;
 	status = "okay";
 };
 
@@ -762,27 +986,58 @@
 	samsung,picophy-dc-vol-level-adjust = <7>;
 	status = "okay";
 
-	port {
-		usb1_drd_sw: endpoint {
-			remote-endpoint = <&typec1_dr_sw>;
-		};
-	};
+	extcon = <&extcon_usbotg1>,<&extcon_usbotg1>;
+
+	// port {
+	// 	usb1_drd_sw: endpoint {
+	// 		remote-endpoint = <&typec1_dr_sw>;
+	// 	};
+	// };
 };
 
 &usbotg2 {
-	dr_mode = "otg";
-	hnp-disable;
-	srp-disable;
-	adp-disable;
-	usb-role-switch;
+	dr_mode = "host";
+	// dr_mode = "otg";
+	// hnp-disable;
+	// srp-disable;
+	// adp-disable;
+	// usb-role-switch;
 	disable-over-current;
-	samsung,picophy-pre-emp-curr-control = <3>;
-	samsung,picophy-dc-vol-level-adjust = <7>;
+	// samsung,picophy-pre-emp-curr-control = <3>;
+	// samsung,picophy-dc-vol-level-adjust = <7>;
 	status = "okay";
 
-	port {
-		usb2_drd_sw: endpoint {
-			remote-endpoint = <&typec2_dr_sw>;
+	// port {
+	// 	usb2_drd_sw: endpoint {
+	// 		remote-endpoint = <&typec2_dr_sw>;
+	// 	};
+	// };
+};
+
+&mipi_csi {
+	status = "okay";
+
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+
+			mipi_csi_in: endpoint {
+				remote-endpoint = <&isp_out>;
+				data-lanes = <1 2>;
+				clock-lanes = <0>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+
+			mipi_csi_out: endpoint {
+				remote-endpoint = <&isi_in>;
+			};
 		};
 	};
 };
@@ -806,7 +1061,7 @@
 	pinctrl-3 = <&pinctrl_usdhc2_sleep>, <&pinctrl_usdhc2_gpio_sleep>;
 	cd-gpios = <&gpio3 00 GPIO_ACTIVE_LOW>;
 	fsl,cd-gpio-wakeup-disable;
-	vmmc-supply = <&reg_usdhc2_vmmc>;
+	// vmmc-supply = <&reg_usdhc2_vmmc>;
 	bus-width = <4>;
 	fsl,tuning-step = <1>;
 	status = "okay";
@@ -814,25 +1069,27 @@
 };
 
 &usdhc3 {
-	pinctrl-names = "default", "state_100mhz", "state_200mhz", "sleep";
-	pinctrl-0 = <&pinctrl_usdhc3>, <&pinctrl_usdhc3_wlan>;
-	pinctrl-1 = <&pinctrl_usdhc3_100mhz>, <&pinctrl_usdhc3_wlan>;
-	pinctrl-2 = <&pinctrl_usdhc3_200mhz>, <&pinctrl_usdhc3_wlan>;
-	pinctrl-3 = <&pinctrl_usdhc3_sleep>, <&pinctrl_usdhc3_wlan>;
-	mmc-pwrseq = <&usdhc3_pwrseq>;
-	vmmc-supply = <&reg_usdhc3_vmmc>;
-	bus-width = <4>;
-	keep-power-in-suspend;
-	non-removable;
-	wakeup-source;
-	status = "okay";
+	// pinctrl-names = "default", "state_100mhz", "state_200mhz", "sleep";
+	// pinctrl-0 = <&pinctrl_usdhc3>, <&pinctrl_usdhc3_wlan>;
+	// pinctrl-1 = <&pinctrl_usdhc3_100mhz>, <&pinctrl_usdhc3_wlan>;
+	// pinctrl-2 = <&pinctrl_usdhc3_200mhz>, <&pinctrl_usdhc3_wlan>;
+	// pinctrl-3 = <&pinctrl_usdhc3_sleep>, <&pinctrl_usdhc3_wlan>;
+	// mmc-pwrseq = <&usdhc3_pwrseq>;
+	// vmmc-supply = <&reg_usdhc3_vmmc>;
+	// bus-width = <4>;
+	// keep-power-in-suspend;
+	// non-removable;
+	// wakeup-source;
+	// status = "okay";
 
-	wifi_wake_host {
-		compatible = "nxp,wifi-wake-host";
-		interrupt-parent = <&gpio3>;
-		interrupts = <26 IRQ_TYPE_LEVEL_LOW>;
-		interrupt-names = "host-wake";
-	};
+	// wifi_wake_host {
+	// 	compatible = "nxp,wifi-wake-host";
+	// 	interrupt-parent = <&gpio3>;
+	// 	interrupts = <26 IRQ_TYPE_LEVEL_LOW>;
+	// 	interrupt-names = "host-wake";
+	// };
+
+	status = "disabled";
 };
 
 &wdog3 {
@@ -848,10 +1105,18 @@
 	assigned-clock-parents = <&clk IMX93_CLK_AUDIO_PLL>,
 			 <&clk IMX93_CLK_SYS_PLL_PFD1_DIV2>;
 	assigned-clock-rates = <12288000>, <200000000>;
-	status = "okay";
+	// status = "okay";
+	status = "disabled";
 };
 
 &iomuxc {
+	pinctrl_uart3: pinctrluart3 {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO14__LPUART3_TX				0x0000057E
+			MX93_PAD_GPIO_IO15__LPUART3_RX				0x0000057E
+		>;
+	};
+
 	pinctrl_eqos: eqosgrp {
 		fsl,pins = <
 			MX93_PAD_ENET1_MDC__ENET_QOS_MDC			0x57e
@@ -890,6 +1155,13 @@
 		>;
 	};
 
+	pinctrl_flexcan1: flexcan1grp {
+		fsl,pins = <
+			MX93_PAD_PDM_BIT_STREAM0__CAN1_RX			0x0000057E
+			MX93_PAD_PDM_CLK__CAN1_TX					0x0000057E
+		>;
+	};
+
 	pinctrl_fec: fecgrp {
 		fsl,pins = <
 			MX93_PAD_ENET2_MDC__ENET1_MDC			0x57e
@@ -906,6 +1178,24 @@
 			MX93_PAD_ENET2_TD3__ENET1_RGMII_TD3		0x57e
 			MX93_PAD_ENET2_TXC__ENET1_RGMII_TXC		0x58e
 			MX93_PAD_ENET2_TX_CTL__ENET1_RGMII_TX_CTL	0x57e
+		>;
+	};
+
+	pinctrl_key: pinctrlkey {
+		fsl,pins = <
+			MX93_PAD_CCM_CLKO1__GPIO3_IO26				0x0000051E
+		>;
+	};
+
+	pinctrl_sysled: pinctrlsysled {
+		fsl,pins = <
+			MX93_PAD_SD3_CMD__GPIO3_IO21				0x0000051E
+		>;
+	};
+
+	pinctrl_tyint: typecint {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO29__GPIO2_IO29				0x0000051E
 		>;
 	};
 
@@ -928,18 +1218,18 @@
 		>;
 	};
 
-	pinctrl_flexcan2: flexcan2grp {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO25__CAN2_TX	0x139e
-			MX93_PAD_GPIO_IO27__CAN2_RX	0x139e
-		>;
-	};
-	pinctrl_flexcan2_sleep: flexcan2sleepgrp {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO25__GPIO2_IO25  0x31e
-			MX93_PAD_GPIO_IO27__GPIO2_IO27	0x31e
-		>;
-	};
+	// pinctrl_flexcan2: flexcan2grp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_GPIO_IO25__CAN2_TX	0x139e
+	// 		MX93_PAD_GPIO_IO27__CAN2_RX	0x139e
+	// 	>;
+	// };
+	// pinctrl_flexcan2_sleep: flexcan2sleepgrp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_GPIO_IO25__GPIO2_IO25  0x31e
+	// 		MX93_PAD_GPIO_IO27__GPIO2_IO27	0x31e
+	// 	>;
+	// };
 
 
 	pinctrl_uart1: uart1grp {
@@ -949,12 +1239,26 @@
 		>;
 	};
 
+	pinctrl_uart6: uart6grp {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO04__LPUART6_TX				0x0000057E
+			MX93_PAD_GPIO_IO05__LPUART6_RX				0x0000057E
+		>;
+	};
+
 	pinctrl_uart5: uart5grp {
 		fsl,pins = <
 			MX93_PAD_DAP_TDO_TRACESWO__LPUART5_TX		0x31e
 			MX93_PAD_DAP_TDI__LPUART5_RX			0x31e
 			MX93_PAD_DAP_TMS_SWDIO__LPUART5_RTS_B		0x31e
 			MX93_PAD_DAP_TCLK_SWCLK__LPUART5_CTS_B		0x31e
+		>;
+	};
+
+	pinctrl_ov5640_gpio: pinctrl-ov5640-gpio {
+		fsl,pins = <
+			MX93_PAD_CCM_CLKO2__GPIO3_IO27				0x0000057E
+			MX93_PAD_CCM_CLKO3__GPIO4_IO28				0x0000057E
 		>;
 	};
 
@@ -972,18 +1276,18 @@
 		>;
 	};
 
-	pinctrl_lpi2c3: lpi2c3grp {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO28__LPI2C3_SDA			0x40000b9e
-			MX93_PAD_GPIO_IO29__LPI2C3_SCL			0x40000b9e
-		>;
-	};
+	// pinctrl_lpi2c3: lpi2c3grp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_GPIO_IO28__LPI2C3_SDA			0x40000b9e
+	// 		MX93_PAD_GPIO_IO29__LPI2C3_SCL			0x40000b9e
+	// 	>;
+	// };
 
-	pinctrl_pcal6524: pcal6524grp {
-		fsl,pins = <
-			MX93_PAD_CCM_CLKO2__GPIO3_IO27			0x31e
-		>;
-	};
+	// pinctrl_pcal6524: pcal6524grp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_CCM_CLKO2__GPIO3_IO27			0x31e
+	// 	>;
+	// };
 
 	pinctrl_pdm: pdmgrp {
 		fsl,pins = <
@@ -1070,7 +1374,13 @@
 		>;
 	};
 
-	pinctrl_reg_usdhc2_vmmc: regusdhc2vmmcgrp {
+	// pinctrl_reg_usdhc2_vmmc: regusdhc2vmmcgrp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_SD2_RESET_B__GPIO3_IO07	0x31e
+	// 	>;
+	// };
+
+	pinctrl_reg_pmic: regpmicvmmcgrp {
 		fsl,pins = <
 			MX93_PAD_SD2_RESET_B__GPIO3_IO07	0x31e
 		>;
@@ -1153,78 +1463,78 @@
 		>;
 	};
 
-	/* need to config the SION for data and cmd pad, refer to ERR052021 */
-	pinctrl_usdhc3: usdhc3grp {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__USDHC3_CLK		0x1582
-			MX93_PAD_SD3_CMD__USDHC3_CMD		0x40001382
-			MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x40001382
-			MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x40001382
-			MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x40001382
-			MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x40001382
-		>;
-	};
+	// /* need to config the SION for data and cmd pad, refer to ERR052021 */
+	// pinctrl_usdhc3: usdhc3grp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_SD3_CLK__USDHC3_CLK		0x1582
+	// 		MX93_PAD_SD3_CMD__USDHC3_CMD		0x40001382
+	// 		MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x40001382
+	// 		MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x40001382
+	// 		MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x40001382
+	// 		MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x40001382
+	// 	>;
+	// };
 
-	/* need to config the SION for data and cmd pad, refer to ERR052021 */
-	pinctrl_usdhc3_100mhz: usdhc3-100mhzgrp {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__USDHC3_CLK		0x15be
-			MX93_PAD_SD3_CMD__USDHC3_CMD		0x400013be
-			MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x400013be
-			MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x400013be
-			MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x400013be
-			MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x400013be
-		>;
-	};
+	// /* need to config the SION for data and cmd pad, refer to ERR052021 */
+	// pinctrl_usdhc3_100mhz: usdhc3-100mhzgrp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_SD3_CLK__USDHC3_CLK		0x15be
+	// 		MX93_PAD_SD3_CMD__USDHC3_CMD		0x400013be
+	// 		MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x400013be
+	// 		MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x400013be
+	// 		MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x400013be
+	// 		MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x400013be
+	// 	>;
+	// };
 
-	/* need to config the SION for data and cmd pad, refer to ERR052021 */
-	pinctrl_usdhc3_200mhz: usdhc3-200mhzgrp {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__USDHC3_CLK		0x15fe
-			MX93_PAD_SD3_CMD__USDHC3_CMD		0x400013fe
-			MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x400013fe
-			MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x400013fe
-			MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x400013fe
-			MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x400013fe
-		>;
-	};
+	// /* need to config the SION for data and cmd pad, refer to ERR052021 */
+	// pinctrl_usdhc3_200mhz: usdhc3-200mhzgrp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_SD3_CLK__USDHC3_CLK		0x15fe
+	// 		MX93_PAD_SD3_CMD__USDHC3_CMD		0x400013fe
+	// 		MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x400013fe
+	// 		MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x400013fe
+	// 		MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x400013fe
+	// 		MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x400013fe
+	// 	>;
+	// };
 
-	pinctrl_usdhc3_sleep: usdhc3grpsleep {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__GPIO3_IO20		0x31e
-			MX93_PAD_SD3_CMD__GPIO3_IO21		0x31e
-			MX93_PAD_SD3_DATA0__GPIO3_IO22		0x31e
-			MX93_PAD_SD3_DATA1__GPIO3_IO23		0x31e
-			MX93_PAD_SD3_DATA2__GPIO3_IO24		0x31e
-			MX93_PAD_SD3_DATA3__GPIO3_IO25		0x31e
-		>;
-	};
+	// pinctrl_usdhc3_sleep: usdhc3grpsleep {
+	// 	fsl,pins = <
+	// 		MX93_PAD_SD3_CLK__GPIO3_IO20		0x31e
+	// 		MX93_PAD_SD3_CMD__GPIO3_IO21		0x31e
+	// 		MX93_PAD_SD3_DATA0__GPIO3_IO22		0x31e
+	// 		MX93_PAD_SD3_DATA1__GPIO3_IO23		0x31e
+	// 		MX93_PAD_SD3_DATA2__GPIO3_IO24		0x31e
+	// 		MX93_PAD_SD3_DATA3__GPIO3_IO25		0x31e
+	// 	>;
+	// };
 
-	pinctrl_usdhc3_wlan: usdhc3wlangrp {
-		fsl,pins = <
-			MX93_PAD_CCM_CLKO1__GPIO3_IO26		0x31e
-		>;
-	};
+	// pinctrl_usdhc3_wlan: usdhc3wlangrp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_CCM_CLKO1__GPIO3_IO26		0x31e
+	// 	>;
+	// };
 
-	pinctrl_sai3: sai3grp {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO26__SAI3_TX_SYNC		0x31e
-			MX93_PAD_GPIO_IO16__SAI3_TX_BCLK		0x31e
-			MX93_PAD_GPIO_IO17__SAI3_MCLK			0x31e
-			MX93_PAD_GPIO_IO19__SAI3_TX_DATA00		0x31e
-			MX93_PAD_GPIO_IO20__SAI3_RX_DATA00		0x31e
-		>;
-	};
+	// pinctrl_sai3: sai3grp {
+	// 	fsl,pins = <
+	// 		MX93_PAD_GPIO_IO26__SAI3_TX_SYNC		0x31e
+	// 		MX93_PAD_GPIO_IO16__SAI3_TX_BCLK		0x31e
+	// 		MX93_PAD_GPIO_IO17__SAI3_MCLK			0x31e
+	// 		MX93_PAD_GPIO_IO19__SAI3_TX_DATA00		0x31e
+	// 		MX93_PAD_GPIO_IO20__SAI3_RX_DATA00		0x31e
+	// 	>;
+	// };
 
-	pinctrl_sai3_sleep: sai3grpsleep {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO26__GPIO2_IO26			0x51e
-			MX93_PAD_GPIO_IO16__GPIO2_IO16			0x51e
-			MX93_PAD_GPIO_IO17__GPIO2_IO17			0x51e
-			MX93_PAD_GPIO_IO19__GPIO2_IO19			0x51e
-			MX93_PAD_GPIO_IO20__GPIO2_IO20			0x51e
-		>;
-	};
+	// pinctrl_sai3_sleep: sai3grpsleep {
+	// 	fsl,pins = <
+	// 		MX93_PAD_GPIO_IO26__GPIO2_IO26			0x51e
+	// 		MX93_PAD_GPIO_IO16__GPIO2_IO16			0x51e
+	// 		MX93_PAD_GPIO_IO17__GPIO2_IO17			0x51e
+	// 		MX93_PAD_GPIO_IO19__GPIO2_IO19			0x51e
+	// 		MX93_PAD_GPIO_IO20__GPIO2_IO20			0x51e
+	// 	>;
+	// };
 };
 
 &epxp {
@@ -1241,32 +1551,32 @@
 	};
 };
 
-&mipi_csi {
-	status = "okay";
+// &mipi_csi {
+// 	status = "okay";
 
-	ports {
-		#address-cells = <1>;
-		#size-cells = <0>;
+// 	ports {
+// 		#address-cells = <1>;
+// 		#size-cells = <0>;
 
-		port@0 {
-			reg = <0>;
+// 		port@0 {
+// 			reg = <0>;
 
-			mipi_csi_in: endpoint {
-				remote-endpoint = <&isp_out>;
-				data-lanes = <1 2>;
-				clock-lanes = <0>;
-			};
-		};
+// 			mipi_csi_in: endpoint {
+// 				remote-endpoint = <&isp_out>;
+// 				data-lanes = <1 2>;
+// 				clock-lanes = <0>;
+// 			};
+// 		};
 
-		port@1 {
-			reg = <1>;
+// 		port@1 {
+// 			reg = <1>;
 
-			mipi_csi_out: endpoint {
-				remote-endpoint = <&isi_in>;
-			};
-		};
-	};
-};
+// 			mipi_csi_out: endpoint {
+// 				remote-endpoint = <&isi_in>;
+// 			};
+// 		};
+// 	};
+// };
 
 &dphy_rx {
 	status = "okay";
