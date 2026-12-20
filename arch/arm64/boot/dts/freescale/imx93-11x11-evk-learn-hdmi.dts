@@ -3,64 +3,127 @@
  * Copyright 2022 NXP
  */
 
-#include "imx93-11x11-evk.dts"
+#include "imx93-11x11-evk-learn.dts"
 
-&adv7535 {
-	status = "disabled";
+/ {
+	model = "NXP i.MX93 11X11 EVK board Learn HDMI";
 };
 
-/delete-node/ &dsi_to_adv7535;
-/delete-node/ &adv7535_to_dsi;
+// &adv7535 {
+// 	status = "disabled";
+// };
+
+// /delete-node/ &dsi_to_adv7535;
+// /delete-node/ &adv7535_to_dsi;
+
+&dphy {
+	status = "okay";
+};
 
 &dsi {
-	#address-cells = <1>;
-	#size-cells = <0>;
+	// #address-cells = <1>;
+	// #size-cells = <0>;
 
-	panel@0 {
-		compatible = "raydium,rm67199";
-		reg = <0>;
-		reset-gpio = <&adp5585 7 GPIO_ACTIVE_LOW>;
-		dsi-lanes = <4>;
-		video-mode = <2>;	/* 0: burst mode
-					 * 1: non-burst mode with sync event
-					 * 2: non-burst mode with sync pulse
-					 */
-		width-mm = <68>;
-		height-mm = <121>;
-		status = "okay";
+	// panel@0 {
+	// 	compatible = "raydium,rm67199";
+	// 	reg = <0>;
+	// 	reset-gpio = <&adp5585 7 GPIO_ACTIVE_LOW>;
+	// 	dsi-lanes = <4>;
+	// 	video-mode = <2>;	/* 0: burst mode
+	// 				 * 1: non-burst mode with sync event
+	// 				 * 2: non-burst mode with sync pulse
+	// 				 */
+	// 	width-mm = <68>;
+	// 	height-mm = <121>;
+	// 	status = "okay";
 
-		port {
-			panel_in: endpoint {
-				remote-endpoint = <&dsi_out>;
+	// 	port {
+	// 		panel_in: endpoint {
+	// 			remote-endpoint = <&dsi_out>;
+	// 		};
+	// 	};
+	// };
+
+	// ports {
+	// 	port@1 {
+	// 		reg = <1>;
+
+	// 		dsi_out: endpoint {
+	// 			remote-endpoint = <&panel_in>;
+	// 		};
+	// 	};
+	// };
+
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		hdmi: port@1 {
+			reg = <1>;
+			mipi_dsi_bridge1_out: endpoint {
+				remote-endpoint = <&lt9611_1_in>;
 			};
 		};
 	};
+};
 
-	ports {
-		port@1 {
-			reg = <1>;
+&lpi2c2 {
+	status = "okay";
 
-			dsi_out: endpoint {
-				remote-endpoint = <&panel_in>;
+	hdmi@39 {
+		compatible = "myir,lt9611";
+		pinctrl-0 = <&pinctrl_lt9611>;
+		pinctrl-names = "default";
+		vdd-supply = <&reg_vddio_1v8>;
+		vcc-supply = <&reg_vdd_3v3>;
+
+		reg = <0x39>;
+		reset-gpios = <&nca9555 9 GPIO_ACTIVE_HIGH>;
+		enable-gpios = <&nca9555 13 GPIO_ACTIVE_HIGH>;
+		interrupts-extended = <&gpio3 23 IRQ_TYPE_EDGE_FALLING>;
+
+		status = "okay";
+
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			
+			hdmi_disp: port@0 {
+				reg = <0>;
+				lt9611_1_in: endpoint {
+					remote-endpoint = <&mipi_dsi_bridge1_out>;
+				};
 			};
 		};
 	};
 };
 
 &lcdif {
-	assigned-clock-rates = <484000000>, <121000000>, <400000000>, <133333333>;
+	// assigned-clock-rates = <484000000>, <121000000>, <400000000>, <133333333>;
+	assigned-clock-rates = <445333333>, <148444444>, <400000000>, <133333333>;
+	status = "okay";
 };
 
-&lpi2c1 {
-	touchscreen@14 {
-		compatible = "goodix,gt1151";
-		reg = <0x14>;
-		interrupt-parent = <&pcal6524>;
-		interrupts = <7 IRQ_TYPE_EDGE_FALLING>;
-		irq-gpios = <&pcal6524 7 GPIO_ACTIVE_HIGH>;
-		reset-gpios = <&adp5585 10 GPIO_ACTIVE_HIGH>;
-		edge-failling-trigger;
-		touchscreen-size-x = <1080>;
-		touchscreen-size-y = <1920>;
+// &lpi2c1 {
+// 	touchscreen@14 {
+// 		compatible = "goodix,gt1151";
+// 		reg = <0x14>;
+// 		interrupt-parent = <&pcal6524>;
+// 		interrupts = <7 IRQ_TYPE_EDGE_FALLING>;
+// 		irq-gpios = <&pcal6524 7 GPIO_ACTIVE_HIGH>;
+// 		reset-gpios = <&adp5585 10 GPIO_ACTIVE_HIGH>;
+// 		edge-failling-trigger;
+// 		touchscreen-size-x = <1080>;
+// 		touchscreen-size-y = <1920>;
+// 	};
+// };
+
+&iomuxc {
+	pinctrl_lt9611: pinctrl9611 {
+		fsl,pins = <
+			MX93_PAD_SD3_DATA1__GPIO3_IO23				0x0000057E
+		>;
 	};
 };

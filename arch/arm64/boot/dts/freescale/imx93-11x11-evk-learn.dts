@@ -117,7 +117,7 @@
 		regulator-name = "panel-power1";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpios = <&at9555 0 GPIO_ACTIVE_LOW>;
+		gpios = <&nca9555 0 GPIO_ACTIVE_LOW>;
 		enable-active-high;
 		regulator-boot-on;
 		regulator-always-on;
@@ -128,7 +128,7 @@
 		regulator-name = "5640-power1";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpios = <&at9555 5 GPIO_ACTIVE_HIGH>;
+		gpios = <&nca9555 5 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 		regulator-boot-on;
 		regulator-always-on;
@@ -140,8 +140,6 @@
 		regulator-min-microvolt = <1800000>;
 		regulator-max-microvolt = <1800000>;
 	};
-
-
 
 	// reg_usdhc2_vmmc: regulator-usdhc2 {
 	// 	compatible = "regulator-fixed";
@@ -203,7 +201,7 @@
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
 		// gpio = <&adp5585 1 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
+		// enable-active-high;
 		regulator-always-on;
 	};
 
@@ -222,7 +220,7 @@
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
 		startup-delay-us = <4000>;
-		enable-active-high;
+		// enable-active-high;
 	};
 
 	reg_vddio_1v8: regulator-vddo {
@@ -301,7 +299,7 @@
 
 		led-user {
 			label = "93x:led1";
-			gpios = <&at9555 10 GPIO_ACTIVE_LOW>;
+			gpios = <&nca9555 10 GPIO_ACTIVE_LOW>;
 			max-brightness = <255>;
 			linux,default-trigger = "heartbeat";
 		};
@@ -392,6 +390,14 @@
 			};
 		};
 	};
+};
+
+&cpu_alert {
+	temperature = <90000>;
+};
+
+&cpu_crit {
+	temperature = <115000>;
 };
 
 &adc1 {
@@ -488,6 +494,7 @@
 		// };
 
 		ethphy2: ethernet-phy@6 {
+			compatible = "ethernet-phy-ieee802.3-c22";
 			reg = <6>;
 			eee-broken-1000t;
 		};
@@ -504,8 +511,9 @@
 };
 
 &lcdif {
-	status = "okay";
+	// status = "okay";
 	// assigned-clock-rates = <445333333>, <148444444>, <400000000>, <133333333>;
+	status = "disabled";
 };
 
 &lpm {
@@ -547,11 +555,6 @@
 		status = "disabled";
 	};
 
-	inertial-meter@6a {
-		compatible = "st,lsm6dso";
-		reg = <0x6a>;
-	};
-
 	rtc: rtc@32 {
 		compatible = "epson,rx8025t";
 		reg = <0x32>;
@@ -588,8 +591,8 @@
 		compatible = "ovti,ov5640";
 		reg = <0x3c>;
 		status = "okay";
-		pinctrl-names ="default";
-		pinctrl-0=<&pinctrl_ov5640_gpio>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_ov5640_gpio>;
 
 		clocks = <&mipi_csi_xtal24m>;
 		clock-names = "xclk";
@@ -621,10 +624,10 @@
 	// 	};
 	// };
 
-	// inertial-meter@6a {
-	// 	compatible = "st,lsm6dso";
-	// 	reg = <0x6a>;
-	// };
+	inertial-meter@6a {
+		compatible = "st,lsm6dso";
+		reg = <0x6a>;
+	};
 };
 
 &lpi2c2 {
@@ -738,11 +741,11 @@
 		};
 	};
 
-	at9555: at9555@20 {
+	nca9555: gpio@20 {
 		compatible = "nxp,pca9555";
 		reg = <0x20>;
+		gpio-controller;
 		#gpio-cells = <2>;
-		gpio_base = <130>;
 		interrupt-controller;
 		#interrupt-cells = <2>;
 		status = "okay";
